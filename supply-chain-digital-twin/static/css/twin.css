@@ -1,0 +1,158 @@
+/* AegisTwin — Matte Carbon & Signal Orange Mission Control Stylesheet */
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #131315;
+  color: #e5e1e4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom thin scrollbar for dense mission-control panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0e0e10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #353437;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5b4038;
+}
+
+/* Smooth tab view entrance */
+@keyframes tabEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-view-active {
+  animation: tabEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Topology SVG animated data flow lines */
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.flow-path {
+  stroke-dasharray: 5 4;
+  animation: flowDash 1.4s linear infinite;
+  transition: stroke 250ms ease, stroke-width 250ms ease, opacity 250ms ease;
+}
+
+.flow-path.fast {
+  animation-duration: 0.75s;
+}
+
+.flow-path.alert {
+  stroke: #c45b5b;
+  stroke-dasharray: 4 3;
+  animation-duration: 0.9s;
+}
+
+.flow-path.warn {
+  stroke: #c99342;
+}
+
+/* Node hover & pulse */
+.topo-node {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+  cursor: default;
+}
+
+.topo-node:hover {
+  filter: brightness(1.12);
+}
+
+@keyframes nodePulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.node-pulse {
+  animation: nodePulse 1.8s ease-in-out infinite;
+}
+
+/* Smooth progress bar transitions */
+.meter-fill {
+  transition: width 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+  will-change: width;
+}
+
+/* Subtle KPI update highlight */
+@keyframes kpiTick {
+  0% {
+    color: #ffb59e;
+  }
+  100% {
+    color: inherit;
+  }
+}
+
+.kpi-updated {
+  animation: kpiTick 500ms ease-out;
+}
+
+/* Telemetry entry slide-in */
+@keyframes logSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.log-entry {
+  animation: logSlide 220ms ease-out;
+}
+
+/* 60fps virtualized-like rendering for 250+ SKU rows */
+.sku-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 42px;
+}
+
+/* Spin helper for refresh buttons */
+@keyframes spinOnce {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-once {
+  animation: spinOnce 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}

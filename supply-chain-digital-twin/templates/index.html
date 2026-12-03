@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta name="description" content="AegisTwin — Supply Chain Digital Twin & Operational Decision Simulator" />
+  <title>AEGISTWIN — Supply Chain Digital Twin</title>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#52a382",
+            "secondary-bright": "#4edea3",
+            "inverse-surface": "#e5e1e4",
+            "on-primary-fixed": "#3a0b00",
+            "primary-fixed": "#ffdbd0",
+            "primary-container": "#ff5a1f",
+            "primary-muted": "#c8643c",
+            "on-error-container": "#f5d0d0",
+            "surface-dim": "#131315",
+            "tertiary-fixed": "#ffddb8",
+            "outline": "#ab897f",
+            "surface-bright": "#39393b",
+            "surface": "#131315",
+            "primary": "#ffb59e",
+            "on-tertiary-fixed": "#2a1700",
+            "tertiary": "#c99342",
+            "tertiary-bright": "#ffb95f",
+            "inverse-primary": "#ae3200",
+            "on-primary-fixed-variant": "#852400",
+            "on-tertiary-fixed-variant": "#653e00",
+            "on-primary-container": "#541400",
+            "on-tertiary": "#472a00",
+            "tertiary-fixed-dim": "#c99342",
+            "secondary-fixed-dim": "#52a382",
+            "tertiary-container": "#9e7432",
+            "on-surface-variant": "#e4beb3",
+            "on-secondary-fixed-variant": "#005236",
+            "on-tertiary-container": "#2b1d06",
+            "outline-variant": "#5b4038",
+            "error-container": "#7d2b2b",
+            "secondary-fixed": "#6ffbbe",
+            "on-secondary-fixed": "#002113",
+            "error": "#c45b5b",
+            "error-bright": "#ffb4ab",
+            "on-secondary-container": "#00311f",
+            "surface-variant": "#353437",
+            "surface-container-lowest": "#0e0e10",
+            "surface-container": "#201f22",
+            "surface-container-highest": "#353437",
+            "secondary-container": "#00a572",
+            "inverse-on-surface": "#313032",
+            "on-primary": "#5e1700",
+            "surface-tint": "#ffb59e",
+            "on-secondary": "#003824",
+            "surface-container-high": "#2a2a2c",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#ffb59e",
+            "on-surface": "#e5e1e4",
+            "surface-container-low": "#1c1b1d",
+            "on-background": "#e5e1e4",
+            "background": "#131315"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "gutter": "0.75rem",
+            "margin": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "mono-data": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "mono-log": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "kpi-lg": ["JetBrains Mono"],
+            "kpi-md": ["JetBrains Mono"],
+            "headline-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "mono-data": ["12px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-sm": ["15px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["13px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "mono-log": ["11px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "kpi-lg": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "kpi-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/twin.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body class="bg-background text-on-background min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+
+  <!-- 1. TOP COMMAND BAR -->
+  <header class="bg-surface-container-low border-b border-outline-variant w-full h-12 shrink-0 flex justify-between items-center px-4 sticky top-0 z-30">
+    <!-- Left: Brand & Telemetry Summary -->
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-6 h-6 rounded bg-primary-container flex items-center justify-center font-headline-sm text-headline-sm text-on-primary-fixed font-bold">
+          A
+        </div>
+        <span class="text-headline-sm font-headline-sm tracking-tight text-on-surface font-bold">AEGISTWIN</span>
+      </div>
+      <div class="h-4 w-px bg-outline-variant hidden xl:block"></div>
+      <span id="topbarSummary" class="font-mono-data text-mono-data text-on-surface-variant hidden xl:inline-block tabular-nums">
+        3 Warehouses • 20 Suppliers • 250 SKUs • 8 Hubs
+      </span>
+    </div>
+
+    <!-- Center: Segmented Tab Switcher -->
+    <nav class="hidden md:flex items-center gap-1 bg-surface-container-lowest p-1 rounded border border-outline-variant" aria-label="Digital Twin Modules">
+      <button id="tab-live" onclick="switchTab('live')"
+        class="tab-btn px-3 py-1 text-label-md font-label-md bg-surface-container-high text-on-surface border border-outline-variant rounded transition-all duration-150 cursor-pointer">
+        Live Simulation
+      </button>
+      <button id="tab-scenarios" onclick="switchTab('scenarios')"
+        class="tab-btn px-3 py-1 text-label-md font-label-md text-on-surface-variant border border-transparent hover:bg-surface-container hover:text-on-surface rounded transition-all duration-150 cursor-pointer">
+        Scenario &amp; Decision Lab
+      </button>
+      <button id="tab-suppliers" onclick="switchTab('suppliers')"
+        class="tab-btn px-3 py-1 text-label-md font-label-md text-on-surface-variant border border-transparent hover:bg-surface-container hover:text-on-surface rounded transition-all duration-150 cursor-pointer">
+        Supplier Risk (<span id="navSupplierCount">20</span>)
+      </button>
+      <button id="tab-products" onclick="switchTab('products')"
+        class="tab-btn px-3 py-1 text-label-md font-label-md text-on-surface-variant border border-transparent hover:bg-surface-container hover:text-on-surface rounded transition-all duration-150 cursor-pointer">
+        Product Inventory (<span id="navSkuCount">250</span>)
+      </button>
+    </nav>
+
+    <!-- Right: Live Status & Reset Action -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant">
+        <span class="relative flex h-2 w-2">
+          <span id="simPingDot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+        </span>
+        <span class="font-mono-data text-mono-data text-secondary tabular-nums" id="simDayLabel">Day 1 — Live</span>
+      </div>
+      <button onclick="resetLiveTwin()" id="btn-reset-twin" type="button"
+        class="px-2.5 py-1 rounded bg-surface-container border border-outline-variant text-label-md font-label-md text-on-surface hover:bg-surface-container-high active:scale-[0.98] transition-all duration-150 cursor-pointer">
+        Reset Twin to Day 1
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Tab Strip -->
+  <div class="md:hidden flex items-center gap-1 bg-surface-container-lowest px-3 py-2 border-b border-outline-variant overflow-x-auto">
+    <button onclick="switchTab('live')" data-mobile-tab="live" class="mobile-tab-btn px-2.5 py-1 text-label-sm rounded bg-surface-container-high text-on-surface border border-outline-variant whitespace-nowrap">Live</button>
+    <button onclick="switchTab('scenarios')" data-mobile-tab="scenarios" class="mobile-tab-btn px-2.5 py-1 text-label-sm rounded text-on-surface-variant whitespace-nowrap">Scenario Lab</button>
+    <button onclick="switchTab('suppliers')" data-mobile-tab="suppliers" class="mobile-tab-btn px-2.5 py-1 text-label-sm rounded text-on-surface-variant whitespace-nowrap">Suppliers</button>
+    <button onclick="switchTab('products')" data-mobile-tab="products" class="mobile-tab-btn px-2.5 py-1 text-label-sm rounded text-on-surface-variant whitespace-nowrap">Inventory</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: LIVE SIMULATION                                                -->
+  <!-- ===================================================================== -->
+  <section id="view-live" class="tab-view-active flex-1 min-h-0 flex flex-col">
+    <!-- UNIFIED KPI TICKER STRIP -->
+    <div class="bg-surface-container-low border-b border-outline-variant w-full shrink-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+      <div class="px-4 py-2 flex flex-col justify-between">
+        <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Total Inventory Units</span>
+        <div class="flex items-baseline justify-between mt-0.5">
+          <span class="font-kpi-lg text-[22px] leading-7 font-semibold text-on-surface tabular-nums" id="kpiInventory">—</span>
+          <span class="font-mono-data text-mono-data text-secondary" id="kpiInventoryDelta">LIVE</span>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 flex flex-col justify-between">
+        <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Network Fill Rate</span>
+        <div class="flex items-baseline justify-between mt-0.5">
+          <span class="font-kpi-lg text-[22px] leading-7 font-semibold text-secondary tabular-nums" id="kpiFillRate">—</span>
+          <span class="font-mono-data text-mono-data text-on-surface-variant">Target 95.0%</span>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 flex flex-col justify-between">
+        <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Est. Financial Losses</span>
+        <div class="flex items-baseline justify-between mt-0.5">
+          <span class="font-kpi-lg text-[22px] leading-7 font-semibold text-error tabular-nums" id="kpiLosses">—</span>
+          <span class="font-mono-data text-mono-data text-error">Cumulative</span>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 flex flex-col justify-between">
+        <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Active Bottlenecks</span>
+        <div class="flex items-baseline justify-between mt-0.5">
+          <span class="font-kpi-lg text-[22px] leading-7 font-semibold text-on-surface tabular-nums" id="kpiBottlenecks">—</span>
+          <span class="font-mono-data text-mono-data text-tertiary" id="kpiBottlenecksTag">Monitoring</span>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 flex flex-col justify-between col-span-2 sm:col-span-1">
+        <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Open Purchase Orders</span>
+        <div class="flex items-baseline justify-between mt-0.5">
+          <span class="font-kpi-lg text-[22px] leading-7 font-semibold text-on-surface tabular-nums" id="kpiOpenPos">—</span>
+          <span class="font-mono-data text-mono-data text-on-surface-variant">In Transit</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASYMMETRIC BENTO WORKSPACE (68% Left / 32% Right) -->
+    <div class="flex-1 min-h-0 p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+      <!-- LEFT COLUMN (8 of 12 cols) -->
+      <div class="lg:col-span-8 flex flex-col gap-2.5 min-h-0 h-full">
+        <!-- HERO PANEL: Live End-to-End Network Topology -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg flex flex-col overflow-hidden shrink-0">
+          <div class="px-3.5 py-2 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary-container text-[17px]">hub</span>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface">Live End-to-End Network Topology</h2>
+              <span class="font-mono-data text-mono-data text-on-surface-variant ml-2 hidden sm:inline">4 REGIONS → 3 WH → 8 HUBS</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnPlayPause" onclick="togglePlay()" type="button"
+                class="px-2.5 py-1 rounded bg-primary-container text-on-primary-fixed font-label-md text-label-md font-semibold hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-1 cursor-pointer">
+                <span>▶ Auto-Play</span>
+              </button>
+              <button onclick="stepSimulation(1)" type="button"
+                class="px-2.5 py-1 rounded bg-surface-container border border-outline-variant text-on-surface font-mono-data text-mono-data hover:bg-surface-container-high active:scale-[0.98] transition-all cursor-pointer">
+                +1 Day
+              </button>
+              <button onclick="stepSimulation(7)" type="button"
+                class="px-2.5 py-1 rounded bg-surface-container border border-outline-variant text-on-surface font-mono-data text-mono-data hover:bg-surface-container-high active:scale-[0.98] transition-all cursor-pointer">
+                +7 Days
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Schematic SVG Map -->
+          <div class="relative bg-surface-container-lowest w-full px-3 py-2 overflow-x-auto">
+            <svg id="topologySvg" class="w-full h-auto max-h-[250px] min-w-[680px]" fill="none" viewBox="0 0 920 268" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <!-- Docked Instrument Bar -->
+          <div class="bg-surface-container border-t border-outline-variant px-3 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="flex items-center justify-between gap-2 bg-surface-container-lowest border border-outline-variant rounded px-2.5 py-1">
+              <label class="font-label-sm text-label-sm text-on-surface-variant shrink-0" for="liveDemandMult">Demand Surge</label>
+              <select id="liveDemandMult" onchange="applyLiveConfig()"
+                class="bg-transparent border-0 p-0 pr-6 font-mono-data text-mono-data text-on-surface focus:ring-0 text-right cursor-pointer">
+                <option class="bg-surface-container-low" value="1.0">1.0x Normal</option>
+                <option class="bg-surface-container-low" value="1.15">1.15x Seasonal (+15%)</option>
+                <option class="bg-surface-container-low" value="1.30">1.30x Surge (+30%)</option>
+                <option class="bg-surface-container-low" value="1.50">1.50x Extreme (+50%)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-surface-container-lowest border border-outline-variant rounded px-2.5 py-1">
+              <label class="font-label-sm text-label-sm text-on-surface-variant shrink-0" for="liveUnavailWh">Warehouse Status</label>
+              <select id="liveUnavailWh" onchange="applyLiveConfig()"
+                class="bg-transparent border-0 p-0 pr-6 font-mono-data text-mono-data text-on-surface focus:ring-0 text-right cursor-pointer">
+                <option class="bg-surface-container-low" value="">All 3 Operational</option>
+                <option class="bg-surface-container-low" value="WH-EAST">WH-EAST Offline</option>
+                <option class="bg-surface-container-low" value="WH-CENTRAL">WH-CENTRAL Offline</option>
+                <option class="bg-surface-container-low" value="WH-WEST">WH-WEST Offline</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-surface-container-lowest border border-outline-variant rounded px-2.5 py-1">
+              <label class="font-label-sm text-label-sm text-on-surface-variant shrink-0" for="liveTransportMult">Freight Cost</label>
+              <select id="liveTransportMult" onchange="applyLiveConfig()"
+                class="bg-transparent border-0 p-0 pr-6 font-mono-data text-mono-data text-on-surface focus:ring-0 text-right cursor-pointer">
+                <option class="bg-surface-container-low" value="1.0">1.0x Standard</option>
+                <option class="bg-surface-container-low" value="1.25">1.25x Fuel Surcharge</option>
+                <option class="bg-surface-container-low" value="1.50">1.50x Carrier Crisis</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Column Compact Warehouse Status Strip -->
+        <div id="warehouseGrid" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 shrink-0"></div>
+
+        <!-- Live Inventory & Loss Trajectory Chart (stretches to fill remaining height) -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg p-3 flex-1 min-h-[160px] flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-on-surface-variant text-[17px]">show_chart</span>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Live Inventory &amp; Loss Trajectory</h3>
+            </div>
+            <div class="flex items-center gap-4 font-mono-data text-mono-data">
+              <span class="flex items-center gap-1.5 text-secondary">
+                <span class="w-2.5 h-0.5 bg-secondary inline-block"></span> Inventory Units
+              </span>
+              <span class="flex items-center gap-1.5 text-error">
+                <span class="w-2.5 h-0.5 bg-error inline-block"></span> Cumulative Loss ($)
+              </span>
+            </div>
+          </div>
+          <div class="w-full flex-1 min-h-0 bg-surface-container-lowest rounded p-2 border border-outline-variant/50 relative">
+            <canvas id="liveChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (4 of 12 cols): Live Operations Rail -->
+      <aside class="lg:col-span-4 flex flex-col gap-2.5 min-h-0 h-full">
+        <!-- Supply Chain Bottlenecks -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden shrink-0">
+          <div class="px-3.5 py-2 border-b border-outline-variant flex items-center justify-between">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">Supply Chain Bottlenecks</h3>
+            <span class="font-mono-data text-mono-data text-error" id="bottleneckCountTag">0 Active</span>
+          </div>
+          <div class="overflow-x-auto max-h-36 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-surface-container-lowest z-10">
+                <tr class="border-b border-outline-variant">
+                  <th class="px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant uppercase">Type</th>
+                  <th class="px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant uppercase">Entity &amp; Impact</th>
+                  <th class="px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant uppercase text-right">Severity</th>
+                </tr>
+              </thead>
+              <tbody id="bottleneckTableBody" class="divide-y divide-outline-variant font-body-sm text-body-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Distribution Locations (8 Hubs) -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden shrink-0">
+          <div class="px-3.5 py-2 border-b border-outline-variant flex items-center justify-between">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">Distribution Locations (8 Hubs)</h3>
+            <span class="font-mono-data text-mono-data text-on-surface-variant">Live</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container-lowest">
+                  <th class="px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant uppercase">Location</th>
+                  <th class="px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant uppercase">WH</th>
+                  <th class="px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant uppercase text-right">Demand</th>
+                  <th class="px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant uppercase text-right">Reroute</th>
+                  <th class="px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant uppercase text-right">Fill</th>
+                </tr>
+              </thead>
+              <tbody id="dcTableBody" class="divide-y divide-outline-variant font-mono-data text-mono-data tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Digital Twin Event Telemetry (stretches to fill remaining right-rail height) -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex-1 min-h-[140px] flex flex-col">
+          <div class="px-3.5 py-2 border-b border-outline-variant flex items-center justify-between shrink-0">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">Digital Twin Event Telemetry</h3>
+            <span class="font-mono-data text-mono-data text-secondary">STREAM</span>
+          </div>
+          <div class="bg-surface-container-lowest p-3 font-mono-log text-mono-log space-y-1.5 flex-1 min-h-0 overflow-y-auto" id="simTerminal">
+            <div class="text-on-surface-variant"><span class="text-on-surface">[Day 0]</span> Initializing supply chain twin...</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: SCENARIO & DECISION LAB                                        -->
+  <!-- ===================================================================== -->
+  <section id="view-scenarios" style="display:none;" class="flex-1 min-h-0 p-3">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch w-full lg:h-full">
+      <!-- LEFT COLUMN (40% -> 5 of 12 cols): Configuration Console -->
+      <div class="lg:col-span-5 bg-surface-container-low border border-outline-variant rounded-lg flex flex-col w-full lg:h-full overflow-y-auto">
+        <div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between gap-2 shrink-0">
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">Future Operational Decision Simulator</h2>
+          <button id="btnRunScenario" onclick="runDecisionLab()" type="button"
+            class="px-3 py-1.5 rounded bg-primary-container text-on-primary-fixed font-label-md text-label-md font-semibold hover:opacity-90 active:scale-[0.98] transition-all duration-150 shrink-0 cursor-pointer flex items-center gap-1.5">
+            <span>Run 30-Day Simulation</span>
+          </button>
+        </div>
+
+        <!-- Preset Pills -->
+        <div class="px-4 py-3 border-b border-outline-variant flex flex-wrap gap-1.5 shrink-0 bg-surface-container-lowest/40">
+          <button onclick="applyPreset('supplier_delay')" type="button"
+            class="preset-pill px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-mono-log text-mono-log text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-150 cursor-pointer">
+            Preset: Top Supplier Delayed 14d
+          </button>
+          <button onclick="applyPreset('demand_30')" type="button"
+            class="preset-pill px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-mono-log text-mono-log text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-150 cursor-pointer">
+            Preset: +30% Demand Surge
+          </button>
+          <button onclick="applyPreset('transport_spike')" type="button"
+            class="preset-pill px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-mono-log text-mono-log text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-150 cursor-pointer">
+            Preset: +45% Transport Cost
+          </button>
+          <button onclick="applyPreset('wh_outage')" type="button"
+            class="preset-pill px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-mono-log text-mono-log text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-150 cursor-pointer">
+            Preset: WH-EAST Unavailable
+          </button>
+          <button onclick="applyPreset('compound')" type="button"
+            class="preset-pill px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-mono-log text-mono-log text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-150 cursor-pointer">
+            Preset: Compound Crisis
+          </button>
+        </div>
+
+        <!-- 6 Scenario Inputs -->
+        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 shrink-0">
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="scSupplier">Delayed Supplier</label>
+            <select id="scSupplier"
+              class="h-9 px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono-data text-mono-data text-on-surface focus:outline-none focus:border-primary-container">
+              <option value="">None</option>
+              <option value="ALL_HIGH_RISK" selected>All High-Risk (Risk ≥ 60)</option>
+              <option value="SUP-01">SUP-01 — Shenzhen Precision</option>
+              <option value="SUP-02">SUP-02 — Taipei Silicon</option>
+              <option value="SUP-05">SUP-05 — Ho Chi Minh</option>
+              <option value="SUP-11">SUP-11 — Izmir Packaging</option>
+              <option value="SUP-18">SUP-18 — Sao Paulo Resins</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="scDelayDays">Supplier Delay (Days)</label>
+            <input id="scDelayDays" type="number" value="10" min="0" max="30"
+              class="h-9 px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono-data text-mono-data text-on-surface tabular-nums focus:outline-none focus:border-primary-container" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="scDemandPct">Demand Change (%)</label>
+            <input id="scDemandPct" type="number" value="30" min="-30" max="100" step="5"
+              class="h-9 px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono-data text-mono-data text-on-surface tabular-nums focus:outline-none focus:border-primary-container" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="scTransportPct">Transport Cost Increase (%)</label>
+            <input id="scTransportPct" type="number" value="25" min="0" max="150" step="5"
+              class="h-9 px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono-data text-mono-data text-on-surface tabular-nums focus:outline-none focus:border-primary-container" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="scUnavailWh">Unavailable Warehouse</label>
+            <select id="scUnavailWh"
+              class="h-9 px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono-data text-mono-data text-on-surface focus:outline-none focus:border-primary-container">
+              <option value="">None (All Operational)</option>
+              <option value="WH-EAST">WH-EAST (Newark, NJ)</option>
+              <option value="WH-CENTRAL">WH-CENTRAL (Dallas, TX)</option>
+              <option value="WH-WEST">WH-WEST (Reno, NV)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="scHorizon">Simulation Horizon (Days)</label>
+            <input id="scHorizon" type="number" value="30" min="14" max="90"
+              class="h-9 px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono-data text-mono-data text-on-surface tabular-nums focus:outline-none focus:border-primary-container" />
+          </div>
+        </div>
+
+        <!-- Divider & Section Label -->
+        <div class="px-4 py-2.5 border-t border-b border-outline-variant bg-surface-container shrink-0">
+          <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Proactive Operational Decisions to Test</span>
+        </div>
+
+        <!-- 4 Stacked Interactive Toggle Rows (evenly fill remaining height with zero dead gaps) -->
+        <div class="flex-1 grid grid-rows-4 divide-y divide-outline-variant min-h-0">
+          <label class="px-4 py-3 flex items-center gap-3 hover:bg-surface-container cursor-pointer transition-colors duration-150">
+            <input id="decSafetyStock" type="checkbox" checked
+              class="decision-toggle w-4 h-4 rounded bg-surface-container-lowest border border-outline-variant text-primary-container focus:ring-0 cursor-pointer shrink-0" />
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-label-md text-label-md text-on-surface">Increase Safety Stock &amp; Reorder Buffer (+35%)</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">Pre-emptively raises reorder points across all <span class="sku-count-inline">250</span> SKUs to absorb demand spikes.</span>
+            </div>
+          </label>
+
+          <label class="px-4 py-3 flex items-center gap-3 hover:bg-surface-container cursor-pointer transition-colors duration-150">
+            <input id="decDualSource" type="checkbox" checked
+              class="decision-toggle w-4 h-4 rounded bg-surface-container-lowest border border-outline-variant text-primary-container focus:ring-0 cursor-pointer shrink-0" />
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-label-md text-label-md text-on-surface">Activate Dual-Sourcing &amp; Backup Suppliers</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">Automatically routes POs to secondary qualified suppliers when primary delay ≥ 3 days or risk ≥ 65.</span>
+            </div>
+          </label>
+
+          <label class="px-4 py-3 flex items-center gap-3 hover:bg-surface-container cursor-pointer transition-colors duration-150">
+            <input id="decRebalance" type="checkbox" checked
+              class="decision-toggle w-4 h-4 rounded bg-surface-container-lowest border border-outline-variant text-primary-container focus:ring-0 cursor-pointer shrink-0" />
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-label-md text-label-md text-on-surface">Dynamic Inter-Warehouse Rebalancing</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">Transships surplus stock between operational warehouses to prevent regional stockouts.</span>
+            </div>
+          </label>
+
+          <label class="px-4 py-3 flex items-center gap-3 hover:bg-surface-container cursor-pointer transition-colors duration-150">
+            <input id="decExpedite" type="checkbox"
+              class="decision-toggle w-4 h-4 rounded bg-surface-container-lowest border border-outline-variant text-primary-container focus:ring-0 cursor-pointer shrink-0" />
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-label-md text-label-md text-on-surface">Expedited Air Freight for High-Criticality SKUs</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant">Cuts supplier lead time by 50% for top-critical SKUs at 1.8x inbound freight premium.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (60% -> 7 of 12 cols): Results Workspace -->
+      <div id="decisionResultsArea" class="lg:col-span-7 flex flex-col gap-2.5 w-full lg:h-full min-h-0">
+        <!-- Unified 4-Cell Outcome KPI Strip -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg shrink-0 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+          <div class="px-4 py-2.5 flex flex-col justify-between gap-0.5">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Financial Loss Avoided</span>
+            <span class="font-kpi-lg text-[24px] leading-7 font-semibold text-secondary tabular-nums" id="resLossAvoided">—</span>
+          </div>
+          <div class="px-4 py-2.5 flex flex-col justify-between gap-0.5">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Fill Rate Improvement</span>
+            <span class="font-kpi-lg text-[24px] leading-7 font-semibold text-secondary tabular-nums" id="resFillGain">—</span>
+          </div>
+          <div class="px-4 py-2.5 flex flex-col justify-between gap-0.5">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Stockout Units Prevented</span>
+            <span class="font-kpi-lg text-[24px] leading-7 font-semibold text-on-surface tabular-nums" id="resStockoutsPrevented">—</span>
+          </div>
+          <div class="px-4 py-2.5 flex flex-col justify-between gap-0.5">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Bottlenecks Resolved</span>
+            <span class="font-kpi-lg text-[24px] leading-7 font-semibold text-on-surface tabular-nums" id="resBottlenecksResolved">—</span>
+          </div>
+        </div>
+
+        <!-- Chart Panel (expands to fill vertical space cleanly) -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg flex-1 min-h-[200px] flex flex-col">
+          <div class="px-4 py-2.5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">Cumulative Financial Loss Comparison</h3>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-0.5 bg-on-surface-variant inline-block"></span>
+                <span class="font-mono-log text-mono-log text-on-surface-variant">Baseline</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-0.5 bg-error inline-block"></span>
+                <span class="font-mono-log text-mono-log text-error">Stressed</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-0.5 bg-secondary inline-block"></span>
+                <span class="font-mono-log text-mono-log text-secondary">With Decisions</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-3 bg-surface-container-lowest flex-1 min-h-0 relative">
+            <canvas id="scenarioChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Outcome Matrix Table -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg flex flex-col overflow-hidden shrink-0">
+          <div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">Outcome Matrix</h3>
+            <span class="font-mono-log text-mono-log text-on-surface-variant">Horizon: <span id="matrixHorizonLabel">30d</span></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container">
+                  <th class="px-4 py-2 font-label-sm text-label-sm text-on-surface-variant uppercase">Metric</th>
+                  <th class="px-4 py-2 font-label-sm text-label-sm text-on-surface-variant uppercase text-right">Baseline</th>
+                  <th class="px-4 py-2 font-label-sm text-label-sm text-error uppercase text-right">Stressed</th>
+                  <th class="px-4 py-2 font-label-sm text-label-sm text-secondary uppercase text-right">With Decisions</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonTableBody" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: SUPPLIER RISK (20)                                             -->
+  <!-- ===================================================================== -->
+  <section id="view-suppliers" style="display:none;" class="flex-1 min-h-0 w-full p-3">
+    <div class="w-full h-full bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-b border-outline-variant shrink-0">
+        <div>
+          <h1 class="font-headline-md text-headline-md text-on-surface">
+            Supplier Risk &amp; Resilience Registry (<span id="suppliersTitleCount">20</span> Suppliers)
+          </h1>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Composite risk scores factoring geopolitical exposure, reliability, lead time, and single-source SKU concentration.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="hidden lg:inline-block font-mono-log text-mono-log text-on-surface-variant tabular-nums" id="suppliersSyncMeta">SYNC: —</span>
+          <button id="btnRefreshSuppliers" onclick="loadSuppliers(true)" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface hover:bg-surface-container-high active:scale-[0.98] transition-all duration-150 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" id="suppliersSpinIcon">refresh</span>
+            <span>Refresh Risk Scores</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full flex-1 min-h-0 overflow-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 z-10 bg-surface-container-lowest">
+            <tr class="border-b border-outline-variant">
+              <th class="px-4 py-2.5 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider w-24">ID</th>
+              <th class="px-4 py-2.5 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Supplier Name</th>
+              <th class="px-4 py-2.5 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider w-36">Region</th>
+              <th class="px-4 py-2.5 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-right w-28">Lead Time</th>
+              <th class="px-4 py-2.5 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-right w-28">Reliability</th>
+              <th class="px-4 py-2.5 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-right w-32">SKUs (Single)</th>
+              <th class="px-4 py-2.5 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider w-48">Risk Score</th>
+              <th class="px-4 py-2.5 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-right w-28">Risk Tier</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant" id="suppliersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: PRODUCT INVENTORY (250 SKUs)                                   -->
+  <!-- ===================================================================== -->
+  <section id="view-products" style="display:none;" class="flex-1 min-h-0 w-full p-3">
+    <div class="w-full h-full bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+      <!-- Panel Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-surface-container border-b border-outline-variant shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-3">
+            <h2 class="font-headline-md text-headline-md text-on-surface tracking-tight truncate">
+              Global Product Inventory (<span id="productsTitleCount">250</span> SKUs)
+            </h2>
+            <span class="hidden md:inline-block font-mono-log text-mono-log text-on-surface-variant tabular-nums" id="productsSyncMeta">SYNC: —</span>
+          </div>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 truncate">
+            Live stock distribution across Newark, Dallas, and Reno fulfillment hubs. <span id="productsShowingCount" class="font-mono-data text-primary ml-1"></span>
+          </p>
+        </div>
+        <div class="flex items-center shrink-0">
+          <button id="btnRefreshProducts" onclick="loadProducts(true)" type="button"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-surface-container-high border border-outline-variant hover:bg-surface-bright text-on-surface font-label-md text-label-md active:scale-[0.98] transition-all duration-150 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" id="productsSpinIcon">refresh</span>
+            <span>Refresh Inventory</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Integrated Filter Strip -->
+      <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3 px-4 py-2.5 bg-surface-container-lowest border-b border-outline-variant shrink-0">
+        <div class="relative flex-1 min-w-0">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[16px] pointer-events-none">search</span>
+          <input id="skuSearchInput" oninput="filterProducts()" type="text" placeholder="Search SKU or product name..."
+            class="w-full h-8 pl-9 pr-3 rounded bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body-sm text-body-sm focus:outline-none focus:border-primary-container transition-colors duration-150" />
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <select id="skuStatusFilter" onchange="filterProducts()"
+            class="h-8 px-3 rounded bg-surface-container-low border border-outline-variant text-on-surface font-label-md text-label-md focus:outline-none focus:border-primary-container transition-colors duration-150 cursor-pointer">
+            <option value="">All Statuses</option>
+            <option value="STOCKOUT">STOCKOUT</option>
+            <option value="LOW STOCK">LOW STOCK</option>
+            <option value="HEALTHY">HEALTHY</option>
+          </select>
+          <select id="skuCatFilter" onchange="filterProducts()"
+            class="h-8 px-3 rounded bg-surface-container-low border border-outline-variant text-on-surface font-label-md text-label-md focus:outline-none focus:border-primary-container transition-colors duration-150 cursor-pointer">
+            <option value="">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Industrial Components">Industrial Components</option>
+            <option value="Packaging">Packaging</option>
+            <option value="Raw Materials">Raw Materials</option>
+            <option value="Finished Goods">Finished Goods</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- High-Density Scrollable Inventory Table (fills full remaining viewport height) -->
+      <div class="w-full flex-1 min-h-0 overflow-auto bg-surface-container-low">
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 z-10 bg-surface-container border-b border-outline-variant">
+            <tr>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant whitespace-nowrap">SKU</th>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant whitespace-nowrap">Product Name</th>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant whitespace-nowrap">Category</th>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant text-right whitespace-nowrap">Daily Demand</th>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant text-right whitespace-nowrap">WH-EAST</th>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant text-right whitespace-nowrap">WH-CENTRAL</th>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant text-right whitespace-nowrap">WH-WEST</th>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant text-right whitespace-nowrap">Total Stock</th>
+              <th class="px-4 py-3 font-label-sm text-label-sm uppercase text-on-surface-variant text-right whitespace-nowrap">Status</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody" class="divide-y divide-outline-variant"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
